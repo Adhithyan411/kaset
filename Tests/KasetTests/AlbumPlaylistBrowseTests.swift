@@ -31,4 +31,23 @@ struct AlbumPlaylistBrowseTests {
         #expect(detail.tracks.first?.artistsDisplay == "The Beatles")
         #expect(detail.tracks.allSatisfy { $0.album?.id == Self.albumBrowseID })
     }
+
+    @Test("The SMOKE IT OFF! album keeps a distinct video ID on every track")
+    func smokeItOffAlbumTrackIDsAreUnique() throws {
+        let detail = PlaylistParser.parsePlaylistWithContinuation(
+            try TestFixtures.json("album_smoke_it_off"),
+            playlistId: "MPREb_9OTLXftL4x5"
+        ).detail
+
+        #expect(detail.title == "SMOKE IT OFF!")
+        #expect(detail.tracks.map(\.videoId) == [
+            "GwPqpdy5lKM", "uGPkmkFppcQ", "vbts4LfLcW0", "BHgmWp_5wIY",
+            "YNkcEWFLIyU", "c2oDWityJUA", "VxvMugRTOWU", "A_xAdgR00RE",
+        ])
+        #expect(Set(detail.tracks.map(\.videoId)).count == detail.tracks.count)
+        #expect(detail.tracks.map(\.title) == [
+            "SMOKE IT OFF!", "SMOKE IT OFF! MEGA MIX", "SMOKE IT OFF!", "SMOKE IT OFF! INSTRUMENTAL",
+            "SMOKE IT OFF! SPED UP", "SMOKE IT OFF! SLOWED", "SMOKE IT OFF! SPED UP", "SMOKE IT OFF! SLOWED",
+        ])
+    }
 }

@@ -117,6 +117,32 @@ struct MusicScriptTests {
         #expect(context.evaluateScript("video.paused").toBool())
     }
 
+    @Test("Router navigation pauses every page media element")
+    func routerNavigationPausesAllMedia() throws {
+        let context = try MusicScriptTestContext.make(setup: """
+        var extraVideo = {
+            paused: false,
+            pause: function() { this.paused = true; }
+        };
+        app = { resolveCommand: function() {} };
+        """)
+        #expect(context.evaluateScript(MusicRouterScript.navigate(to: Self.load)).toBool())
+        #expect(context.evaluateScript("video.paused").toBool())
+        #expect(context.evaluateScript("extraVideo.paused").toBool())
+    }
+
+    @Test("The playback observer pauses leftover media beside the current video")
+    func observerPausesLeftoverMedia() throws {
+        let context = try MusicScriptTestContext.make(setup: """
+        var extraVideo = {
+            paused: false,
+            pause: function() { this.paused = true; }
+        };
+        """)
+        #expect(context.evaluateScript("video.paused").toBool() == false)
+        #expect(context.evaluateScript("extraVideo.paused").toBool())
+    }
+
     @Test("State updates report the playback rate and no scraped like or video state")
     func stateUpdateCarriesPlaybackRate() throws {
         let context = try MusicScriptTestContext.make()

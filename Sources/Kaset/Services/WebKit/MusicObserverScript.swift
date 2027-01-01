@@ -10,6 +10,14 @@ enum MusicObserverScript {
         }
         const wantsPlayback = () => !!(window.__kasetLoad && window.__kasetLoad.playing);
         const currentVideo = () => document.querySelector('video');
+        const pauseOtherMedia = keep => {
+            if (typeof isAdShowing === 'function' && isAdShowing()) return;
+            document.querySelectorAll('video, audio').forEach(media => {
+                if (media !== keep && !media.paused) {
+                    try { media.pause(); } catch (_) {}
+                }
+            });
+        };
         \(MusicPlayerLookupScript.source)
         \(PlaybackAdDetectionScript.detection)
         \(PlaybackAdDetectionScript.observation)
@@ -128,6 +136,7 @@ enum MusicObserverScript {
             refreshAdObserver();
             sendAirPlay();
             const video = currentVideo();
+            pauseOtherMedia(video);
             if (!video || video.__kasetObserved) return;
             video.__kasetObserved = true;
             const on = (names, handler) => names.split(' ').forEach(name => video.addEventListener(name, handler));
@@ -136,6 +145,7 @@ enum MusicObserverScript {
                 autoplayAttempts = 0;
                 rememberIdentity(video);
                 enforceVolume();
+                pauseOtherMedia(video);
             });
             on('pause', stopPolling);
             on('ended', () => {

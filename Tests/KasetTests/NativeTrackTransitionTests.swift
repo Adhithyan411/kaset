@@ -93,6 +93,8 @@ struct NativeTrackTransitionTests {
         let audio = try await self.start(.gapless, songs: PlayerHarness.songs("a", "a", "b"), url: url)
         let engine = audio.engine
         let second = try #require(audio.prepared?.item)
+        #expect(self.player.currentTrack?.videoId == "a")
+        #expect(engine.currentItem !== second)
         #expect(engine.actionAtItemEnd == .advance)
         let entries = self.player.queueEntries
         try #require(await eventually(timeout: .seconds(4)) { self.player.playingEntryID == entries[1].id && audio.prepared != nil })

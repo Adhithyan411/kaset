@@ -232,6 +232,7 @@ extension PlaylistDetailView {
                 artists: artists.isEmpty ? linkedAuthor ?? [] : artists,
                 showsArtists: !(detail.isAlbum && TrackArtistSubtitle.isRedundant(trackArtists: names, albumArtists: albumArtists)),
                 allowsLikeActions: self.authService.hasPersonalAccount,
+                tracks: detail.tracks,
                 onPlay: play
             ) {
                 self.trackContextMenu(track, detail: detail, canRemove: canRemove, play: play)

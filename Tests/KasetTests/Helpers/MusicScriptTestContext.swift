@@ -95,7 +95,13 @@ enum MusicScriptTestContext {
             documentListeners[name].push(callback);
         },
         getElementById: function(id) { return id === 'movie_player' ? moviePlayer : null; },
-        querySelectorAll: function() { return []; },
+        querySelectorAll: function(selector) {
+            if (!selector) return [];
+            if (selector === 'video' || selector === 'audio' || selector === 'video, audio') {
+                return typeof extraVideo === 'undefined' ? [video] : [video, extraVideo];
+            }
+            return [];
+        },
         querySelector: function(selector) {
             if (selector === 'video') return video;
             if (selector === 'ytmusic-player') return player;

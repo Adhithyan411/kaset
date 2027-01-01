@@ -9,6 +9,7 @@ struct PlaylistTrackRow<Menu: View>: View {
     let artists: [Artist]
     var showsArtists = true
     let allowsLikeActions: Bool
+    let tracks: [Song]
     let onPlay: () -> Void
     @ViewBuilder let menu: () -> Menu
 
@@ -26,7 +27,7 @@ struct PlaylistTrackRow<Menu: View>: View {
 
     @ViewBuilder
     private var nowPlayingHighlight: some View {
-        if let theme, self.playerService.currentTrack?.videoId == self.track.videoId {
+        if let theme, self.isNowPlayingRow {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .fill(theme.surface.color.opacity(DeepColorTheme.surfaceOpacity))
                 .padding(.horizontal, -6)
@@ -69,7 +70,7 @@ struct PlaylistTrackRow<Menu: View>: View {
 
     private var indexColumn: some View {
         Group {
-            if self.playerService.currentTrack?.videoId == self.track.videoId {
+            if self.isNowPlayingRow {
                 NowPlayingIndicator(isPlaying: self.playerService.isPlaying, size: 14)
             } else {
                 Text("\(self.index + 1)")
@@ -79,6 +80,10 @@ struct PlaylistTrackRow<Menu: View>: View {
         }
         .frame(width: 28, alignment: .trailing)
         .allowsHitTesting(false)
+    }
+
+    private var isNowPlayingRow: Bool {
+        PlaylistNowPlaying.isNowPlaying(trackAt: self.index, in: self.tracks, player: self.playerService)
     }
 
     private var titleColumn: some View {

@@ -39,6 +39,24 @@ struct AlbumPlaybackActionsTests {
         #expect(self.playerService.queue.first?.isExplicit == true)
     }
 
+    @Test("Playing an album starts only the first playable track")
+    func playAlbumStartsOnlyFirstTrack() async {
+        let album = TestFixtures.makeAlbum(id: "MPREb_9OTLXftL4x5", title: "SMOKE IT OFF!", artistName: "Lumi Athena")
+        let playlist = TestFixtures.makePlaylist(id: album.id, title: album.title)
+        let tracks = [
+            Song(id: "GwPqpdy5lKM", title: "SMOKE IT OFF!", artists: [], videoId: "GwPqpdy5lKM", playlistSetVideoId: "set-1"),
+            Song(id: "uGPkmkFppcQ", title: "SMOKE IT OFF! MEGA MIX", artists: [], videoId: "uGPkmkFppcQ", playlistSetVideoId: "set-2"),
+        ]
+        self.mockClient.playlistDetails[album.id] = PlaylistDetail(playlist: playlist, tracks: tracks, duration: nil)
+
+        await AlbumPlaybackActions.playAlbum(album, client: self.mockClient, playerService: self.playerService).value
+
+        #expect(self.playerService.currentTrack?.videoId == "GwPqpdy5lKM")
+        #expect(self.playerService.queue.map(\.videoId) == ["GwPqpdy5lKM", "uGPkmkFppcQ"])
+        #expect(PlaylistNowPlaying.index(in: tracks, player: self.playerService) == 0)
+        #expect(!PlaylistNowPlaying.isNowPlaying(trackAt: 1, in: tracks, player: self.playerService))
+    }
+
     @Test("A delayed album cannot replace a newer direct queue")
     func delayedAlbumCannotReplaceNewerQueue() async {
         let album = TestFixtures.makeAlbum(id: "MPRE-delayed", title: "Delayed", artistName: "Artist")

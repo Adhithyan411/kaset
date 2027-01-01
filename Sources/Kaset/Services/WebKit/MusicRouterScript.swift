@@ -15,7 +15,9 @@ enum MusicRouterScript {
             window.__kasetCleanStart?.finish();
             window.__kasetLoad = load;
             const video = document.querySelector('video');
-            if (video && !video.paused) video.pause();
+            document.querySelectorAll('video, audio').forEach(function(media) {
+                try { media.pause(); } catch (_) {}
+            });
             if (load.playing) window.__kasetAudioOutput?.prepare();
             const player = document.querySelector('ytmusic-player');
             const api = (player && player.playerApi) || document.getElementById('movie_player');
