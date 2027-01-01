@@ -40,4 +40,38 @@ struct PlaylistNowPlayingTests {
         #expect(!PlaylistNowPlaying.isNowPlaying(trackAt: 0, in: [first, second], player: harness.player))
         #expect(PlaylistNowPlaying.isNowPlaying(trackAt: 1, in: [first, second], player: harness.player))
     }
+
+    @Test("Duplicate video IDs without set IDs still highlight only the playing occurrence")
+    func duplicateVideoIDsWithoutSetIDsHighlightPlayingOccurrence() async {
+        let first = Song(id: "repeat", title: "Repeat", artists: [], videoId: "repeat")
+        let second = Song(id: "repeat", title: "Repeat", artists: [], videoId: "repeat")
+        let harness = PlayerHarness()
+        defer { harness.tearDown() }
+
+        await harness.player.playQueue([first, second], startingAt: 1)
+
+        #expect(PlaylistNowPlaying.index(in: [first, second], player: harness.player) == 1)
+        #expect(!PlaylistNowPlaying.isNowPlaying(trackAt: 0, in: [first, second], player: harness.player))
+        #expect(PlaylistNowPlaying.isNowPlaying(trackAt: 1, in: [first, second], player: harness.player))
+    }
+
+    @Test("Filtered playlist playback highlights the matching source row")
+    func filteredPlaybackHighlightsMatchingSourceRow() async {
+        let first = Song(
+            id: "repeat", title: "Repeat", artists: [], videoId: "repeat", playlistSetVideoId: "set-1"
+        )
+        let other = Song(id: "other", title: "Other", artists: [], videoId: "other", playlistSetVideoId: "set-other")
+        let second = Song(
+            id: "repeat", title: "Repeat", artists: [], videoId: "repeat", playlistSetVideoId: "set-2"
+        )
+        let displayed = [first, other, second]
+        let harness = PlayerHarness()
+        defer { harness.tearDown() }
+
+        await harness.player.playQueue([second], startingAt: 0)
+
+        #expect(PlaylistNowPlaying.index(in: displayed, player: harness.player) == 2)
+        #expect(!PlaylistNowPlaying.isNowPlaying(trackAt: 0, in: displayed, player: harness.player))
+        #expect(PlaylistNowPlaying.isNowPlaying(trackAt: 2, in: displayed, player: harness.player))
+    }
 }

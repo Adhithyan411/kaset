@@ -143,6 +143,33 @@ struct MusicScriptTests {
         #expect(context.evaluateScript("extraVideo.paused").toBool())
     }
 
+    @Test("The playback observer keeps the movie player video when a leftover element comes first")
+    func observerKeepsMoviePlayerVideo() throws {
+        let context = try MusicScriptTestContext.make(setup: """
+        var leftoverFirst = true;
+        var extraVideo = {
+            paused: false,
+            pause: function() { this.paused = true; },
+            addEventListener: function() {}
+        };
+        """)
+        #expect(context.evaluateScript("video.paused").toBool() == false)
+        #expect(context.evaluateScript("extraVideo.paused").toBool())
+    }
+
+    @Test("The playback observer leaves other media alone while an ad is showing")
+    func observerLeavesAdMediaAlone() throws {
+        let context = try MusicScriptTestContext.make(setup: """
+        moviePlayer.classList.contains = function(name) { return name === 'ad-showing'; };
+        var extraVideo = {
+            paused: false,
+            pause: function() { this.paused = true; }
+        };
+        """)
+        #expect(context.evaluateScript("video.paused").toBool() == false)
+        #expect(context.evaluateScript("extraVideo.paused").toBool() == false)
+    }
+
     @Test("State updates report the playback rate and no scraped like or video state")
     func stateUpdateCarriesPlaybackRate() throws {
         let context = try MusicScriptTestContext.make()

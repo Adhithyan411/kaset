@@ -98,12 +98,14 @@ enum MusicScriptTestContext {
         querySelectorAll: function(selector) {
             if (!selector) return [];
             if (selector === 'video' || selector === 'audio' || selector === 'video, audio') {
-                return typeof extraVideo === 'undefined' ? [video] : [video, extraVideo];
+                if (typeof extraVideo === 'undefined') return [video];
+                return typeof leftoverFirst === 'undefined' ? [video, extraVideo] : [extraVideo, video];
             }
             return [];
         },
         querySelector: function(selector) {
-            if (selector === 'video') return video;
+            if (selector === '#movie_player video') return video;
+            if (selector === 'video') return typeof leftoverFirst === 'undefined' ? video : extraVideo;
             if (selector === 'ytmusic-player') return player;
             if (selector === '[slot="player-bar"]') return playerBar;
             if (selector === '#progress-bar') return progressBar;

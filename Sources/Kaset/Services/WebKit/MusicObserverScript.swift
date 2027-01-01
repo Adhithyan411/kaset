@@ -9,7 +9,7 @@ enum MusicObserverScript {
             try { bridge.postMessage(Object.assign({ type: type, token: token }, body || {})); } catch (_) {}
         }
         const wantsPlayback = () => !!(window.__kasetLoad && window.__kasetLoad.playing);
-        const currentVideo = () => document.querySelector('video');
+        const currentVideo = () => document.querySelector('#movie_player video') || document.querySelector('video');
         const pauseOtherMedia = keep => {
             if (typeof isAdShowing === 'function' && isAdShowing()) return;
             document.querySelectorAll('video, audio').forEach(media => {
