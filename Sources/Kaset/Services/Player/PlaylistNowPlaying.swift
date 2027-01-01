@@ -4,10 +4,10 @@ import Foundation
 enum PlaylistNowPlaying {
     static func index(in tracks: [Song], player: PlayerService) -> Int? {
         guard let current = player.currentTrack else { return nil }
-        if let index = playlistSetIndex(in: tracks, player: player, current: current) {
+        if let index = self.playlistSetIndex(in: tracks, player: player, current: current) {
             return index
         }
-        return videoIdIndex(in: tracks, player: player, current: current)
+        return self.videoIdIndex(in: tracks, player: player, current: current)
     }
 
     static func isNowPlaying(trackAt index: Int, in tracks: [Song], player: PlayerService) -> Bool {
@@ -15,7 +15,7 @@ enum PlaylistNowPlaying {
     }
 
     private static func playlistSetIndex(in tracks: [Song], player: PlayerService, current: Song) -> Int? {
-        guard let queued = playingSong(player),
+        guard let queued = self.playingSong(player),
               queued.videoId == current.videoId,
               let setVideoId = queued.playlistSetVideoId, !setVideoId.isEmpty
         else { return nil }
