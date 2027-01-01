@@ -7,10 +7,8 @@ import Testing
 struct PlaylistNowPlayingTests {
     @Test("Only the first album row is now playing when the first track starts")
     func firstAlbumTrackHighlightsOnlyItsOwnRow() async throws {
-        let detail = PlaylistParser.parsePlaylistWithContinuation(
-            try TestFixtures.json("album_smoke_it_off"),
-            playlistId: "MPREb_9OTLXftL4x5"
-        ).detail
+        let data = try TestFixtures.json("album_smoke_it_off")
+        let detail = PlaylistParser.parsePlaylistWithContinuation(data, playlistId: "MPREb_9OTLXftL4x5").detail
         let harness = PlayerHarness()
         defer { harness.tearDown() }
 
