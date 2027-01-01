@@ -14,7 +14,7 @@ enum MusicRouterScript {
             previousRetry?.cancel();
             window.__kasetCleanStart?.finish();
             window.__kasetLoad = load;
-            const video = document.querySelector('video');
+            const video = document.querySelector('#movie_player video') || document.querySelector('video');
             document.querySelectorAll('video, audio').forEach(function(media) {
                 try { media.pause(); } catch (_) {}
             });
@@ -53,7 +53,7 @@ enum MusicRouterScript {
             if (window.__kasetAirPlayNavigationRetry === retry) window.__kasetAirPlayNavigationRetry = null;
         }
         function isUnstarted() {
-            if (video !== document.querySelector('video') || video.readyState !== 0 || isAdShowing()) return false;
+            if (video !== (document.querySelector('#movie_player video') || document.querySelector('video')) || video.readyState !== 0 || isAdShowing()) return false;
             try {
                 const data = api.getVideoData();
                 return !!data && (data.video_id || data.videoId) === videoId && api.getPlayerState() === -1;

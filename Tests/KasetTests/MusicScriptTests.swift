@@ -155,6 +155,8 @@ struct MusicScriptTests {
         """)
         #expect(context.evaluateScript("video.paused").toBool() == false)
         #expect(context.evaluateScript("extraVideo.paused").toBool())
+        #expect(context.evaluateScript("video.__kasetObserved").toBool())
+        #expect(context.evaluateScript("extraVideo.__kasetObserved === true").toBool() == false)
     }
 
     @Test("The playback observer leaves other media alone while an ad is showing")

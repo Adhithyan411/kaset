@@ -140,27 +140,29 @@ enum MusicObserverScript {
             if (!video || video.__kasetObserved) return;
             video.__kasetObserved = true;
             const on = (names, handler) => names.split(' ').forEach(name => video.addEventListener(name, handler));
-            on('play playing', startPolling);
+            const current = () => video === currentVideo();
+            on('play playing', () => { if (current()) startPolling(); });
             on('playing', () => {
+                if (!current()) return;
                 autoplayAttempts = 0;
                 rememberIdentity(video);
                 enforceVolume();
                 pauseOtherMedia(video);
             });
-            on('pause', stopPolling);
+            on('pause', () => { if (current()) stopPolling(); });
             on('ended', () => {
-                if (video !== currentVideo() || !video.ended || isAdShowing()) return;
+                if (!current() || !video.ended || isAdShowing()) return;
                 post('TRACK_ENDED', { videoId: video.__kasetBoundVideoId || __kasetVideoId() });
                 stopPolling();
             });
-            on('waiting loadedmetadata', () => sendState(true));
-            on('seeked', () => sendState(true));
-            on('ratechange', () => sendState(true));
-            on('timeupdate', () => { rememberIdentity(video); sendState(false); });
-            on('volumechange', () => { if (!enforcingVolume) enforceVolume(); });
-            on('loadedmetadata loadeddata', enforceVolume);
-            on('canplay', () => { enforceVolume(); recoverAutoplay(true); });
-            on('webkitcurrentplaybacktargetiswirelesschanged', sendAirPlay);
+            on('waiting loadedmetadata', () => { if (current()) sendState(true); });
+            on('seeked', () => { if (current()) sendState(true); });
+            on('ratechange', () => { if (current()) sendState(true); });
+            on('timeupdate', () => { if (!current()) return; rememberIdentity(video); sendState(false); });
+            on('volumechange', () => { if (current() && !enforcingVolume) enforceVolume(); });
+            on('loadedmetadata loadeddata', () => { if (current()) enforceVolume(); });
+            on('canplay', () => { if (!current()) return; enforceVolume(); recoverAutoplay(true); });
+            on('webkitcurrentplaybacktargetiswirelesschanged', () => { if (current()) sendAirPlay(); });
             if (video.readyState >= 3) recoverAutoplay(true);
             let burst = 0;
             const burstTimer = setInterval(() => {
