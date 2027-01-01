@@ -18,6 +18,15 @@ enum MusicObserverScript {
                 }
             });
         };
+        document.addEventListener('play', event => {
+            const media = event.target;
+            if (!media || (media.tagName !== 'VIDEO' && media.tagName !== 'AUDIO')) return;
+            if (typeof isAdShowing === 'function' && isAdShowing()) return;
+            const keep = currentVideo();
+            if (keep && media !== keep) {
+                try { media.pause(); } catch (_) {}
+            }
+        }, true);
         \(MusicPlayerLookupScript.source)
         \(PlaybackAdDetectionScript.detection)
         \(PlaybackAdDetectionScript.observation)

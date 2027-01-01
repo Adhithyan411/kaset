@@ -172,6 +172,20 @@ struct MusicScriptTests {
         #expect(context.evaluateScript("extraVideo.paused").toBool() == false)
     }
 
+    @Test("A leftover media element is paused if it starts playing beside the current video")
+    func leftoverPlayIsPaused() throws {
+        let context = try MusicScriptTestContext.make(setup: """
+        var extraVideo = {
+            tagName: 'VIDEO',
+            paused: false,
+            pause: function() { this.paused = true; }
+        };
+        """)
+        context.evaluateScript("extraVideo.paused = false; (documentListeners.play || []).forEach(function(callback) { callback({ target: extraVideo }); });")
+        #expect(context.evaluateScript("video.paused").toBool() == false)
+        #expect(context.evaluateScript("extraVideo.paused").toBool())
+    }
+
     @Test("State updates report the playback rate and no scraped like or video state")
     func stateUpdateCarriesPlaybackRate() throws {
         let context = try MusicScriptTestContext.make()
